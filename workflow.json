@@ -1,0 +1,50 @@
+{
+  "nodes": [
+    {
+      "name": "WhatsApp Webhook",
+      "type": "webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-drive-assistant"
+      }
+    },
+    {
+      "name": "Parse Command",
+      "type": "function",
+      "parameters": {
+        "functionCode": "// JS code to parse WhatsApp message and extract command/action"
+      }
+    },
+    {
+      "name": "Google Drive API",
+      "type": "googleDrive",
+      "parameters": {
+        "operation": "list / delete / move / read file",
+        "folderId": "dynamic from command"
+      }
+    },
+    {
+      "name": "AI Summary",
+      "type": "httpRequest",
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "headers": {
+          "Authorization": "Bearer {{$env.OPENAI_API_KEY}}"
+        },
+        "body": {
+          "model": "gpt-4o",
+          "messages": "[{role: 'user', content: 'Summarize this document: <file_content>'}]"
+        }
+      }
+    },
+    {
+      "name": "Audit Log",
+      "type": "spreadsheet",
+      "parameters": {
+        "operation": "append",
+        "file": "./logs/audit-log.xlsx"
+      }
+    }
+  ]
+}
